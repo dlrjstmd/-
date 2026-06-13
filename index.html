@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/sidebar.css">
+</head>
+<body
+  ondblclick="return false"
+  ondragstart="return false"
+  onselectstart="return false"
+>
+  <div id="app" :style="style.body">
+    <div class="top-space">
+      <div
+        :class="className('sidebar-hide')"
+        v-html="$constValue.svg.sidebarHide"
+        @click="sidebarHide($event)"
+        @mousedown="hideBtn.active=true"
+        @mouseup="hideBtnUp($event)"
+        @mouseover="hideBtn.hover=true"
+        @mouseleave="hideBtnLeave()"
+      >
+      </div>
+    </div>
+    <div class="container" :style="style.container">
+      <div
+        v-for='menu in menuList'
+        v-show="menu.flagShow"
+        :key="menu.id"
+        :class="className('item', menu)"
+        :style="styleMenu(menu)"
+        :title="$sidebarService.getTitle(menu)"
+        @click="menuClick($event, menu)"
+        @dbclick="menuClick($event, menu)"
+        @mousedown="menuDown($event, menu)"
+        @mouseup="menuUp($event, menu)"
+        @mouseover="menuOver($event, menu)"
+        @mouseleave="menuLeave($event, menu)"
+        @contextmenu.prevent="menuRightClickHandler($event, menu)"
+      >
+        <!-- 챗버플 이미지 -->
+        <div
+          v-if="menu.name === 'chatBubble'"
+          class="flex chat-bubble"
+        >
+          <!-- 챗버블 > 라이브 아이콘 애니메이션 -->
+          <div class="live-bubble-animation" v-if="menu.type === 'live'">
+            <lottie-player loop mode="normal" style="width: 56px"></lottie-player>
+          </div>
+          <div
+            :style="menu.chatBubbleStyle">
+            <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <pattern v-bind:id="menu.iconPatternId" patternUnits="userSpaceOnUse" width="32" height="32">
+                <image v-bind:href="menu.avatarSrc" x="0" y="0" width="32" height="32" />
+                </pattern>
+              </defs>
+              <path d="M0.1,16C0.1,4.1,4.1,0.1,16,0.1s15.9,4,15.9,15.9s-4,15.9-15.9,15.9S0.1,27.9,0.1,16z" v-bind:fill="menu.chatBubbleFill"/>
+              <path d="M0.1,16C0.1,4.1,4.1,0.1,16,0.1s15.9,4,15.9,15.9s-4,15.9-15.9,15.9S0.1,27.9,0.1,16z" v-bind:fill="menu.fillPattern"/>
+            </svg>
+          </div>
+          <!-- 챗버블 > 라이브 아이콘 hover , 클릭시 svg -->
+          <div v-if="menu.type === 'live'" class="live-bubble-overlay" v-svg="chatBubbleLiveOverlay"></div>
+        </div>
+
+        <div v-if="menu.id === 'purpleLogo'">
+          <img src="icons/sidebar/pubbie_img.png" class="flex"></img>
+        </div>
+
+        <!-- 일반 메뉴 -->
+        <div
+          v-else
+          v-html="menu.svg"
+          class="flex icon"
+          :title="$sidebarService.getTitle(menu)"
+        ></div>
+
+        <div
+          v-if='menu.flagNew'
+          v-html="(menu.id === 'album' || menu.id === 'chatbot') ? $constValue.svg.albumNew : $constValue.svg.sidebarNew"
+          class="new flex"
+        ></div>
+
+        <div
+          v-if="menu.id === 'highlight'"
+          v-html="iconHighlight"
+          class="flex highlight-auto-record"
+        ></div>
+
+        <!-- updateFail Icon -->
+        <div
+          v-if="menu.flagUpdateFail"
+          class="update-fail-alert"
+        ></div>
+
+        <!-- Loading -->
+        <div
+          v-if="(menu.id === 'purpleLive' || menu.id === 'chat') && chatMenuLoading(menu.name)"
+          class="indicator-wrapper">
+          <lottie-player loop mode='normal' style="width: 32px"></lottie-player>
+        </div>
+
+        <!-- purple live activation lottie-->
+        <div v-if="menu.id === 'purpleLive' && flagPurpleLiveActivation" class="flex purple-live-activation">
+          <lottie-player mode="normal" style="width: 24px"></lottie-player>
+        </div>
+    </div>
+
+    <!-- Logo -->
+    <div v-show='flagLogoShow' class="item bottom no-active">
+      <img src="icons/sidebar/pubbie_img.png" class="flex"></img>
+    </div>
+  </div>
+
+  <script type="text/javascript" src="js/library/lottie-player/dist/lottie-player.js"></script>
+  <script type='text/javascript' src="js/library/vue.js"></script>
+  <script type='text/javascript' src="js/library/require.js"></script>
+  <script type="text/javascript">
+    require(['js/library/config'], () => require(['sidebar']))
+  </script>
+</body>
+</html>
